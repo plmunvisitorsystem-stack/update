@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PLMun - Login Portal</title>
+
+    <link rel="icon" type="image/png" href="plmun_logo.png">
+    <link rel="shortcut icon" type="image/png" href="plmun_logo.png">
+    <link rel="apple-touch-icon" href="plmun_logo.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        html, body { height: 100vh; margin: 0; overflow: hidden; font-family: 'Poppins', sans-serif; }
+        body { display: flex; align-items: center; justify-content: center; background-color: #0b1120; background-image: radial-gradient(circle at top right, #1e3a8a 0%, transparent 40%), radial-gradient(circle at bottom left, #0f766e 0%, transparent 40%); padding: 15px; animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .fade-out { animation: fadeOut 0.3s ease-in forwards !important; }
+        @keyframes fadeOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.02); } }
+
+        .login-card { background: #111827; border: 1px solid #1f2937; border-radius: 20px; padding: 30px; width: 100%; max-width: 420px; max-height: 95vh; box-shadow: 0 25px 50px rgba(0,0,0,0.5); position: relative; display: flex; flex-direction: column; overflow-y: auto; }
+        .login-card::-webkit-scrollbar { width: 0px; background: transparent; }
+        
+        .mobile-logo-section { display: flex; flex-direction: column; margin-bottom: 15px; }
+        .form-section { display: flex; flex-direction: column; width: 100%; }
+        .footer-text-mobile { display: block; }
+        .desktop-left { display: none; }
+        .desktop-right { display: none; }
+        .desktop-footer { display: none; }
+
+        @media (min-width: 768px) {
+            .login-card { max-width: 850px; padding: 40px 50px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+            .mobile-logo-section { display: none; }
+            .footer-text-mobile { display: none; }
+            .desktop-left { display: flex; flex-direction: column; justify-content: center; }
+            .desktop-right { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-left: 1px solid #1f2937; padding-left: 40px; }
+            .desktop-footer { display: block; grid-column: 1 / -1; text-align: center; margin-top: 15px; padding-top: 20px; border-top: 1px solid #374151; }
+        }
+
+        .logo-circle { width: 100px; height: 100px; background: #ffffff; border: 3px solid #1e3a8a; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; padding: 5px; box-shadow: 0 0 20px rgba(251, 191, 36, 0.3); overflow: hidden; }
+        .logo-img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+        
+        h3 { color: #ffffff; font-weight: 700; font-size: 20px; text-align: center; line-height: 1.3; margin-bottom: 5px; }
+        .system-name { color: #fbbf24; font-weight: 600; text-align: center; font-size: 14px; margin-bottom: 20px; }
+        .subtitle { color: #ffffff; font-size: 14px; text-align: center; margin-bottom: 20px; }
+        .form-label { color: #d1d5db; font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 8px;}
+
+        .floating-field { position: relative; margin-bottom: 1.2rem; } 
+        .floating-field .form-control { background: #1f2937; border: 1px solid #374151; color: #ffffff; border-radius: 10px; padding: 20px 15px 8px 15px; height: auto; font-weight: 400; transition: border-color 0.3s, box-shadow 0.3s; }
+        .floating-field .form-control:focus { background: #1f2937; border-color: #3b82f6; color: #ffffff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .floating-field .form-control::placeholder { color: transparent; }
+        .floating-field .floating-label { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 13px; font-weight: 400; pointer-events: none; transition: all 0.2s ease; background: transparent; padding: 0 4px; margin: 0; line-height: 1; }
+        .floating-field .form-control:focus + .floating-label,
+        .floating-field .form-control:not(:placeholder-shown) + .floating-label,
+        .floating-field .form-control.has-value + .floating-label { top: 10px; transform: translateY(0); font-size: 10px; font-weight: 500; color: #3b82f6; }
+        .floating-field .password-wrapper .form-control { padding-right: 45px; }
+
+        .custom-select-wrapper { position: relative; user-select: none; width: 100%; }
+        .custom-select-trigger { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; font-size: 14px; font-weight: 400; color: #6b7280; background: #1f2937; border: 1px solid #374151; border-radius: 10px; cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .custom-select-trigger.open { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); transform: scale(1.02); }
+        .custom-select-trigger.selected { color: #ffffff; }
+        .custom-select-trigger i { font-size: 12px; transition: transform 0.3s ease; }
+        .custom-select-trigger.open i { transform: rotate(180deg); }
+        .custom-options { position: absolute; display: block; top: 100%; left: 0; right: 0; border: 1px solid #374151; border-radius: 10px; background: #1f2937; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; visibility: hidden; pointer-events: none; z-index: 100; margin-top: 8px; transform: translateY(-10px); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .custom-select-trigger.open + .custom-options { opacity: 1; visibility: visible; pointer-events: all; transform: translateY(0); }
+        .custom-option { position: relative; display: block; padding: 12px 15px; font-size: 14px; color: #d1d5db; cursor: pointer; transition: all 0.2s; border-bottom: 1px solid #374151; }
+        .custom-option:last-child { border-bottom: none; }
+        .custom-option:hover { background: #374151; color: #ffffff; padding-left: 20px; }
+        .custom-option.selected { background: #1e3a8a; color: #ffffff; font-weight: 500; }
+
+        .password-wrapper { position: relative; }
+        .toggle-password { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #9ca3af; font-size: 16px; transition: 0.2s; z-index: 2; }
+        .toggle-password:hover { color: #ffffff; }
+
+        .btn-primary-custom { background: #1e3a8a; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; width: 100%; font-size: 15px; transition: 0.3s; display: flex; justify-content: center; align-items: center; }
+        .btn-primary-custom:hover:not(:disabled) { background: #1e40af; box-shadow: 0 5px 15px rgba(30, 58, 138, 0.4); }
+        .btn-primary-custom:disabled { background: #374151; color: #9ca3af; cursor: not-allowed; box-shadow: none; opacity: 0.8; }
+
+        .footer-text { color: #6b7280; font-size: 11px; text-align: center; line-height: 1.5; }
+        .forgot-link { color: #fbbf24; font-size: 12px; text-decoration: none; font-weight: 500; }
+
+        .custom-toast { position: fixed; top: 20px; right: 20px; background: #ffffff; color: #333; padding: 16px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: flex-start; gap: 15px; z-index: 10000; opacity: 0; transform: translateX(120%); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border-left: 5px solid #10b981; width: 350px; max-width: 90%; }
+        .custom-toast.show { opacity: 1; transform: translateX(0); }
+        .custom-toast.error { border-left-color: #ef4444; }
+        .toast-icon-box { margin-top: 2px; }
+        .toast-icon-box i { font-size: 22px; color: #10b981; }
+        .custom-toast.error .toast-icon-box i { color: #ef4444; }
+        .toast-text-content { flex: 1; }
+        .toast-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+        .toast-message { font-size: 13px; color: #6b7280; line-height: 1.4; }
+        .toast-close-btn { background: none; border: none; font-size: 20px; color: #9ca3af; cursor: pointer; padding: 0; line-height: 1; transition: 0.2s; }
+
+        #forgotModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(5px); opacity: 0; transition: opacity 0.3s ease; }
+        #forgotModal.show { opacity: 1; }
+        #forgotModal .modal-content-box { background: #111827; padding: 30px; border-radius: 20px; max-width: 400px; width: 90%; border: 1px solid #1f2937; box-shadow: 0 25px 50px rgba(0,0,0,0.5); transform: scale(0.9) translateY(20px); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        #forgotModal.show .modal-content-box { transform: scale(1) translateY(0); }
+        input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="customToast" class="custom-toast">
+    <div class="toast-icon-box"><i class="bi bi-check-circle-fill" id="toastIcon"></i></div>
+    <div class="toast-text-content">
+        <div class="toast-title" id="toastTitle">Success</div>
+        <div class="toast-message" id="toastMessage">Your action was successful.</div>
+    </div>
+    <button class="toast-close-btn" onclick="closeToast()">&times;</button>
+</div>
+
+<div class="login-card">
+    <div class="mobile-logo-section">
+        <div class="logo-circle">
+            <img src="plmun_logo.png" alt="PLMun Logo" class="logo-img" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#800000; font-weight:bold; font-size:24px;\'>PLMun</span>';">
+        </div>
+        <h3>Pamantasan ng Lungsod ng<br>Muntinlupa</h3>
+        <p class="system-name">Visitor Monitoring System</p>
+    </div>
+
+    <div class="desktop-left">
+        <p class="subtitle" style="text-align: left; margin-bottom: 20px;">Sign in to access your account</p>
+        
+        <div class="mb-3">
+            <label class="form-label">Login As</label>
+            <div class="custom-select-wrapper" id="roleSelectWrapper-desktop">
+                <div class="custom-select-trigger" id="roleTrigger-desktop">
+                    <span id="roleText-desktop">Select Role</span>
+                    <i class="bi bi-chevron-down" id="roleArrow-desktop"></i>
+                </div>
+                <div class="custom-options" id="roleOptions-desktop">
+                    <div class="custom-option" data-value="Student">🎓 Student</div>
+                    <div class="custom-option" data-value="Visitor">🛂 Visitor</div>
+                </div>
+            </div>
+            <select id="role-desktop" style="display: none;" onchange="syncRole('desktop')">
+                <option value="" disabled selected>Select Role</option>
+                <option value="Student">🎓 Student</option>
+                <option value="Visitor">🛂 Visitor</option>
+            </select>
+        </div>
+
+        <div class="floating-field">
+            <input type="email" id="email-desktop" class="form-control" placeholder=" " required oninput="syncInput('email', 'desktop')">
+            <label for="email-desktop" class="floating-label">Email Address</label>
+        </div>
+        <div class="floating-field">
+            <div class="password-wrapper">
+                <input type="password" id="password-desktop" class="form-control" placeholder=" " required oninput="syncInput('password', 'desktop')">
+                <label for="password-desktop" class="floating-label">Password</label>
+                <i class="bi bi-eye-slash toggle-password" onclick="togglePassword('password-desktop', this)"></i>
+            </div>
+        </div>
+        <div class="text-end mb-3">
+            <a href="#" class="forgot-link" onclick="openForgotModal(event)">Forgot Password?</a>
+        </div>
+        <button class="btn-primary-custom" id="loginBtn-desktop" onclick="login('desktop')" disabled>Sign In</button>
+        <p class="text-center mt-3 mb-0" style="font-size: 13px; color: #9ca3af;">Need an account? <a href="register.html" onclick="smoothNavigate(event, 'register.html')" style="color: #fbbf24; font-weight: 600; text-decoration: none;">Register here</a></p>
+    </div>
+
+    <div class="desktop-right">
+        <div class="logo-circle" style="width: 130px; height: 130px;">
+            <img src="plmun_logo.png" alt="PLMun Logo" class="logo-img" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#800000; font-weight:bold; font-size:28px;\'>PLMun</span>';">
+        </div>
+        <h3>Pamantasan ng Lungsod ng<br>Muntinlupa</h3>
+        <p class="system-name" style="font-size: 16px; margin-top: 10px;">Visitor Monitoring System</p>
+    </div>
+
+    <div class="form-section d-md-none">
+        <p class="subtitle">Sign in to access your account</p>
+        <div class="mb-3">
+            <label class="form-label">Login As</label>
+            <div class="custom-select-wrapper" id="roleSelectWrapper-mobile">
+                <div class="custom-select-trigger" id="roleTrigger-mobile">
+                    <span id="roleText-mobile">Select Role</span>
+                    <i class="bi bi-chevron-down" id="roleArrow-mobile"></i>
+                </div>
+                <div class="custom-options" id="roleOptions-mobile">
+                    <div class="custom-option" data-value="Student">🎓 Student</div>
+                    <div class="custom-option" data-value="Visitor">🛂 Visitor</div>
+                </div>
+            </div>
+            <select id="role-mobile" style="display: none;" onchange="syncRole('mobile')">
+                <option value="" disabled selected>Select Role</option>
+                <option value="Student">🎓 Student</option>
+                <option value="Visitor">🛂 Visitor</option>
+            </select>
+        </div>
+        <div class="floating-field">
+            <input type="email" id="email-mobile" class="form-control" placeholder=" " required oninput="syncInput('email', 'mobile')">
+            <label for="email-mobile" class="floating-label">Email Address</label>
+        </div>
+        <div class="floating-field">
+            <div class="password-wrapper">
+                <input type="password" id="password-mobile" class="form-control" placeholder=" " required oninput="syncInput('password', 'mobile')">
+                <label for="password-mobile" class="floating-label">Password</label>
+                <i class="bi bi-eye-slash toggle-password" onclick="togglePassword('password-mobile', this)"></i>
+            </div>
+        </div>
+        <div class="text-end mb-3">
+            <a href="#" class="forgot-link" onclick="openForgotModal(event)">Forgot Password?</a>
+        </div>
+        <button class="btn-primary-custom" id="loginBtn-mobile" onclick="login('mobile')" disabled>Sign In</button>
+        <p class="text-center mt-3 mb-0" style="font-size: 13px; color: #9ca3af;">New to the system? <a href="register.html" onclick="smoothNavigate(event, 'register.html')" style="color: #fbbf24; font-weight: 600; text-decoration: none;">Register here</a></p>
+    </div>
+
+    <div class="footer-text-mobile mt-3 pt-3" style="border-top: 1px solid #374151;">
+        <div class="footer-text">© 2026 Pamantasan ng Lungsod ng Muntinlupa<br>Information and Communications Technology Office</div>
+    </div>
+    <div class="desktop-footer">
+        <div class="footer-text">© 2026 Pamantasan ng Lungsod ng Muntinlupa<br>Information and Communications Technology Office</div>
+    </div>
+</div>
+
+<div id="forgotModal">
+    <div class="modal-content-box">
+        <h4 style="color: white; font-weight: 700; margin-bottom: 20px; text-align: center;">Reset Password</h4>
+        <p style="color: #9ca3af; font-size: 14px; margin-bottom: 15px; text-align: center;">Enter your registered email to receive a password reset link.</p>
+        <input type="email" id="forgotEmail" class="form-control mb-3" placeholder="Enter your email" style="background: #1f2937; color: white; border: 1px solid #374151;">
+        <button class="btn-primary-custom w-100" onclick="sendResetLink()">Send Reset Link</button>
+        <button class="btn btn-link w-100 mt-3" onclick="closeForgotModal()" style="color: #9ca3af; text-decoration: none;">Cancel</button>
+    </div>
+</div>
+
+<script>
+    function showToast(title, message, type = 'success') {
+        const toast = document.getElementById('customToast');
+        const icon = document.getElementById('toastIcon');
+        document.getElementById('toastTitle').innerText = title;
+        document.getElementById('toastMessage').innerText = message;
+        if (type === 'success') { icon.className = "bi bi-check-circle-fill"; toast.classList.remove('error'); } 
+        else if (type === 'error') { icon.className = "bi bi-x-circle-fill"; toast.classList.add('error'); }
+        toast.classList.add('show');
+        setTimeout(() => { toast.classList.remove('show'); }, 5000);
+    }
+
+    function closeToast() { document.getElementById('customToast').classList.remove('show'); }
+
+    function smoothNavigate(event, url) {
+        if (event) event.preventDefault();
+        document.body.classList.add('fade-out');
+        setTimeout(() => { window.location.href = url; }, 300);
+    }
+
+    // Check kung galing sa Verification Link
+    window.addEventListener('load', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('mode') === 'verifyEmail') {
+            setTimeout(() => {
+                showToast('Email Verified!', 'Your account is now active. You can sign in.', 'success');
+            }, 500);
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    });
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAvEt5YujwsC5iZGiBUNrCvcsy0IUIztUk",
+        authDomain: "plmun-system-v2.firebaseapp.com",
+        projectId: "plmun-system-v2",
+        storageBucket: "plmun-system-v2.firebasestorage.app",
+        messagingSenderId: "348432254532",
+        appId: "1:348432254532:web:5b1b138997f77a59ccb1e1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // --- CUSTOM SELECT ROLE LOGIC ---
+    function setupCustomSelect(prefix) {
+        const wrapper = document.getElementById(`roleSelectWrapper-${prefix}`);
+        const trigger = document.getElementById(`roleTrigger-${prefix}`);
+        const options = document.getElementById(`roleOptions-${prefix}`);
+        const textDisplay = document.getElementById(`roleText-${prefix}`);
+        const hiddenSelect = document.getElementById(`role-${prefix}`);
+
+        trigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            this.classList.toggle('open');
+        });
+
+        options.querySelectorAll('.custom-option').forEach(option => {
+            option.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const value = this.getAttribute('data-value');
+                const text = this.innerText;
+
+                textDisplay.innerText = text;
+                trigger.classList.add('selected');
+                hiddenSelect.value = value;
+                
+                syncRole(prefix);
+                updateLoginBtnState();
+
+                options.querySelectorAll('.custom-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                trigger.classList.remove('open');
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!wrapper.contains(e.target)) {
+                trigger.classList.remove('open');
+            }
+        });
+    }
+
+    setupCustomSelect('desktop');
+    setupCustomSelect('mobile');
+
+    window.togglePassword = function(inputId, icon) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") { input.type = "text"; icon.classList.remove("bi-eye-slash"); icon.classList.add("bi-eye"); } 
+        else { input.type = "password"; icon.classList.remove("bi-eye"); icon.classList.add("bi-eye-slash"); }
+    }
+
+    window.syncInput = function(type, source) {
+        const target = source === 'desktop' ? 'mobile' : 'desktop';
+        const sourceEl = document.getElementById(`${type}-${source}`);
+        const targetEl = document.getElementById(`${type}-${target}`);
+        
+        if (sourceEl && targetEl) {
+            targetEl.value = sourceEl.value;
+            if (targetEl.value) { targetEl.classList.add('has-value'); } 
+            else { targetEl.classList.remove('has-value'); }
+        }
+        updateLoginBtnState();
+    }
+
+    window.syncRole = function(source) {
+        const target = source === 'desktop' ? 'mobile' : 'desktop';
+        const sourceEl = document.getElementById(`role-${source}`);
+        const targetEl = document.getElementById(`role-${target}`);
+        
+        const sourceText = document.getElementById(`roleText-${source}`).innerText;
+        const targetText = document.getElementById(`roleText-${target}`);
+        const targetTrigger = document.getElementById(`roleTrigger-${target}`);
+        const targetOptions = document.getElementById(`roleOptions-${target}`);
+
+        if (sourceEl && targetEl) {
+            targetEl.value = sourceEl.value;
+            targetText.innerText = sourceText;
+            if (sourceEl.value) { 
+                targetTrigger.classList.add('selected'); 
+                targetOptions.querySelectorAll('.custom-option').forEach(opt => {
+                    if(opt.getAttribute('data-value') === sourceEl.value) opt.classList.add('selected');
+                    else opt.classList.remove('selected');
+                });
+            }
+        }
+    }
+
+    window.openForgotModal = function(event) {
+        event.preventDefault();
+        const modal = document.getElementById('forgotModal');
+        modal.style.display = 'flex';
+        void modal.offsetWidth; 
+        modal.classList.add('show');
+    }
+
+    window.closeForgotModal = function() {
+        const modal = document.getElementById('forgotModal');
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300); 
+    }
+
+    window.sendResetLink = async function() {
+        const email = document.getElementById('forgotEmail').value.trim();
+        if (!email) { showToast('Error', 'Please enter your email.', 'error'); return; }
+        
+        try {
+            await sendPasswordResetEmail(auth, email);
+            showToast('Code Sent!', 'Please check your email inbox or spam folder.', 'success');
+            closeForgotModal();
+        } catch (error) {
+            if (error.code === 'auth/user-not-found') {
+                showToast('Error', 'Email not found. Please register first.', 'error');
+            } else { showToast('Error', error.message, 'error'); }
+        }
+    }
+
+    window.login = async function(source) {
+        const email = document.getElementById(`email-${source}`).value.trim();
+        const password = document.getElementById(`password-${source}`).value.trim();
+        const selectedRole = document.getElementById(`role-${source}`).value;
+        
+        if (!email || !password) { showToast('Error', 'Please enter email and password.', 'error'); return; }
+
+        document.getElementById('loginBtn-desktop').innerHTML = 'Authenticating...'; 
+        document.getElementById('loginBtn-desktop').disabled = true;
+        document.getElementById('loginBtn-mobile').innerHTML = 'Authenticating...'; 
+        document.getElementById('loginBtn-mobile').disabled = true;
+
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // GET FIRESTORE DATA PARA MALAMAN ANG ROLE
+            const userDoc = await getDoc(doc(db, "users", user.uid));
+            
+            if (userDoc.exists()) {
+                const userData = userDoc.data();
+                const actualRole = userData.role; // Kunin ang role mula sa database
+
+                // IGNORE EMAIL VERIFICATION KUNG ADMIN O GUARD
+                const bypassRoles = ['Admin', 'Guard', 'Staff'];
+                if (!bypassRoles.includes(actualRole) && !user.emailVerified) {
+                    const resend = confirm("Your email is not yet verified. Click OK to resend the verification link.");
+                    if (resend) {
+                        await sendEmailVerification(user);
+                        showToast('Email Sent', 'Please check your inbox and click the link.', 'success');
+                    } else {
+                        showToast('Verification Required', 'You must verify your email before logging in.', 'error');
+                    }
+                    resetButtons(source); 
+                    await auth.signOut(); 
+                    return;
+                }
+
+                // Update to Active status
+                if (userData.status === 'Pending' || !userData.emailVerified) {
+                    await updateDoc(doc(db, "users", user.uid), { status: "Active", emailVerified: true });
+                }
+
+                // Role Mismatch Check
+                if (selectedRole && actualRole !== selectedRole) {
+                    showToast('Access Denied', `You are registered as ${actualRole}.`, 'error');
+                    resetButtons(source); 
+                    await auth.signOut();
+                    return;
+                }
+
+                localStorage.setItem('currentUser', JSON.stringify({
+                    userId: user.uid,
+                    fullName: userData.fullName,
+                    role: actualRole,
+                    email: userData.email,
+                    qrString: userData.qrString,
+                    profileImage: userData.profileImage || ""
+                }));
+
+                smoothNavigate(null, 
+                    (actualRole === 'Admin' || actualRole === 'Staff') ? 'admin_dashboard.html' :
+                    (actualRole === 'Guard') ? 'guard_dashboard.html' :
+                    (actualRole === 'Student' || actualRole === 'Faculty') ? 'student_dashboard.html' : 
+                    'visitor_dashboard.html'
+                );
+            } else { 
+                showToast('Error', "User data not found in database.", 'error'); 
+                resetButtons(source);
+            }
+        } catch (error) { 
+            showToast('Login Failed', error.message, 'error'); 
+            resetButtons(source);
+        } 
+    }
+
+    function resetButtons(source) {
+        document.getElementById('loginBtn-desktop').innerHTML = '<span>Sign In</span>'; 
+        document.getElementById('loginBtn-mobile').innerHTML = '<span>Sign In</span>'; 
+        updateLoginBtnState();
+    }
+
+    function updateLoginBtnState() {
+        const isDesktop = window.innerWidth >= 768;
+        const prefix = isDesktop ? 'desktop' : 'mobile';
+        
+        const email = document.getElementById(`email-${prefix}`).value.trim();
+        const password = document.getElementById(`password-${prefix}`).value.trim();
+        const btn = document.getElementById(`loginBtn-${prefix}`);
+
+        if (btn && btn.innerText.trim() !== 'Authenticating...') {
+            btn.disabled = !(email && password);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        updateLoginBtnState();
+
+        ['desktop', 'mobile'].forEach(prefix => {
+            const emailInput = document.getElementById(`email-${prefix}`);
+            const passwordInput = document.getElementById(`password-${prefix}`);
+            const roleSelect = document.getElementById(`role-${prefix}`);
+            const btn = document.getElementById(`loginBtn-${prefix}`);
+
+            [emailInput, passwordInput, roleSelect].forEach(el => {
+                if (el) {
+                    el.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.keyCode === 13) {
+                            e.preventDefault();
+                            if (!btn.disabled) { login(prefix); }
+                        }
+                    });
+                }
+            });
+        });
+
+        window.addEventListener('resize', updateLoginBtnState);
+    });
+</script>
+</body>
+</html>

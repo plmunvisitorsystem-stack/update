@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PLMun - Register</title>
+
+    <link rel="icon" type="image/png" href="plmun_logo.png">
+    <link rel="shortcut icon" type="image/png" href="plmun_logo.png">
+    <link rel="apple-touch-icon" href="plmun_logo.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        /* --- PREVENT SCROLLING & FADE IN --- */
+        html, body { height: 100vh; margin: 0; overflow: hidden; font-family: 'Poppins', sans-serif; }
+        body { display: flex; align-items: center; justify-content: center; background-color: #0b1120; background-image: radial-gradient(circle at top right, #1e3a8a 0%, transparent 40%), radial-gradient(circle at bottom left, #0f766e 0%, transparent 40%); padding: 15px; animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .fade-out { animation: fadeOut 0.3s ease-in forwards !important; }
+        @keyframes fadeOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.02); } }
+
+        /* --- MAIN CARD --- */
+        .register-card { background: #111827; border: 1px solid #1f2937; border-radius: 20px; padding: 30px 40px; width: 100%; max-width: 480px; max-height: 95vh; box-shadow: 0 25px 50px rgba(0,0,0,0.5); position: relative; display: flex; flex-direction: column; overflow-y: auto; }
+        .register-card::-webkit-scrollbar { width: 0px; background: transparent; }
+        h3 { color: #ffffff; font-weight: 700; }
+        
+        /* --- FLOATING LABEL INPUTS --- */
+        .floating-field { position: relative; } 
+        .floating-field .form-control { background: #1f2937; border: 1px solid #374151; color: #ffffff; border-radius: 10px; padding: 20px 15px 8px 15px; height: auto; font-weight: 400; transition: border-color 0.3s, box-shadow 0.3s; }
+        .floating-field .form-control:focus { background: #1f2937; border-color: #3b82f6; color: #ffffff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .floating-field .form-control::placeholder { color: transparent; }
+        .floating-field .floating-label { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 13px; font-weight: 400; pointer-events: none; transition: all 0.2s ease; background: transparent; padding: 0 4px; margin: 0; line-height: 1; }
+        .floating-field .form-control:focus + .floating-label,
+        .floating-field .form-control:not(:placeholder-shown) + .floating-label,
+        .floating-field .form-control.has-value + .floating-label { top: 10px; transform: translateY(0); font-size: 10px; font-weight: 500; color: #3b82f6; }
+        .floating-field .password-wrapper .form-control { padding-right: 45px; }
+
+        /* --- CUSTOM SELECT ROLE --- */
+        .custom-select-wrapper { position: relative; user-select: none; width: 100%; }
+        .custom-select-trigger { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; font-size: 14px; font-weight: 400; color: #6b7280; background: #1f2937; border: 1px solid #374151; border-radius: 10px; cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .custom-select-trigger.open { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); transform: scale(1.02); }
+        .custom-select-trigger.selected { color: #ffffff; }
+        .custom-select-trigger i { font-size: 12px; transition: transform 0.3s ease; }
+        .custom-select-trigger.open i { transform: rotate(180deg); }
+        .custom-options { position: absolute; display: block; top: 100%; left: 0; right: 0; border: 1px solid #374151; border-radius: 10px; background: #1f2937; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; visibility: hidden; pointer-events: none; z-index: 100; margin-top: 8px; transform: translateY(-10px); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .custom-select-trigger.open + .custom-options { opacity: 1; visibility: visible; pointer-events: all; transform: translateY(0); }
+        .custom-option { position: relative; display: block; padding: 12px 15px; font-size: 14px; color: #d1d5db; cursor: pointer; transition: all 0.2s; border-bottom: 1px solid #374151; }
+        .custom-option:last-child { border-bottom: none; }
+        .custom-option:hover { background: #374151; color: #ffffff; padding-left: 20px; }
+        .custom-option.selected { background: #1e3a8a; color: #ffffff; font-weight: 500; }
+
+        /* --- ANIMATED ERROR MESSAGES --- */
+        .field-error-msg { color: #ef4444; font-size: 12px; margin-top: 0; padding-left: 4px; max-height: 0; opacity: 0; overflow: hidden; transition: all 0.3s ease-in-out; }
+        .field-error-msg.show { max-height: 30px; opacity: 1; margin-top: 4px; }
+
+        .password-wrapper { position: relative; }
+        .toggle-password { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #ffffff; font-size: 18px; transition: 0.2s; z-index: 2; }
+        .toggle-password:hover { color: #ffffff; }
+
+        .btn-primary-custom { background: #1e3a8a; color: white; border: none; padding: 14px; border-radius: 10px; font-weight: 600; width: 100%; font-size: 16px; transition: 0.3s; }
+        .btn-primary-custom:hover:not(:disabled) { background: #1e40af; box-shadow: 0 5px 15px rgba(30, 58, 138, 0.4); }
+        .btn-primary-custom:disabled { background: #374151; color: #9ca3af; cursor: not-allowed; box-shadow: none; opacity: 0.8; }
+
+        /* --- SUCCESS MESSAGE --- */
+        #successMessage { display: none; text-align: center; padding: 20px 0; }
+        .success-icon { font-size: 60px; color: #10b981; margin-bottom: 20px; }
+        
+        /* --- SMOOTH ANIMATION FOR PASSWORD REQUIREMENTS --- */
+        .password-indicators-wrapper { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out, margin-top 0.4s ease-in-out; margin-top: 0; }
+        .password-indicators-wrapper.show { max-height: 200px; opacity: 1; margin-top: 8px; }
+
+        /* --- PASSWORD STRENGTH METER --- */
+        .strength-meter { margin-bottom: 5px; }
+        .strength-bar { height: 6px; border-radius: 3px; background: #374151; overflow: hidden; }
+        .strength-bar-fill { height: 100%; width: 0%; border-radius: 3px; transition: width 0.3s ease, background-color 0.3s ease; }
+        .strength-text { font-size: 12px; font-weight: 600; margin-top: 4px; padding-left: 2px; color: #9ca3af; }
+
+        .password-requirements { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+        .password-requirements li { font-size: 12px; color: #9ca3af; display: flex; align-items: center; gap: 6px; transition: color 0.2s ease; }
+        .password-requirements li i { font-size: 14px; color: #6b7280; transition: color 0.2s ease; }
+        .password-requirements li.met { color: #10b981; }
+        .password-requirements li.met i { color: #10b981; }
+
+        .match-feedback { font-size: 13px; font-weight: 600; margin-top: 6px; padding-left: 4px; display: none; }
+        .match-feedback.match { color: #10b981; display: block; }
+        .match-feedback.mismatch { color: #ef4444; display: block; }
+
+        .terms-wrapper { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 18px; margin-top: 10px; }
+        .terms-wrapper input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #3b82f6; flex-shrink: 0; cursor: pointer; }
+        .terms-wrapper label { font-size: 13px; color: #9ca3af; cursor: pointer; line-height: 1.4; }
+        .terms-wrapper label a { color: #fbbf24; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .terms-wrapper label a:hover { text-decoration: underline; }
+
+        .terms-content { max-height: 400px; overflow-y: auto; font-size: 14px; color: #d1d5db; line-height: 1.7; }
+        .terms-content h6 { color: #fbbf24; font-weight: 700; margin-top: 16px; font-size: 14.5px; }
+        .terms-content p { margin-bottom: 10px; }
+        .terms-content .highlight-box { background: rgba(251, 191, 36, 0.1); border-left: 4px solid #fbbf24; padding: 10px 14px; border-radius: 6px; margin: 12px 0; font-size: 13px; color: #fbbf24; }
+
+        .back-btn { position: absolute; top: 15px; left: 15px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: #1f2937; color: #ffffff; border-radius: 50%; text-decoration: none; font-size: 20px; transition: 0.3s; border: 1px solid #374151; z-index: 10; }
+        .back-btn:hover { background: #3b82f6; color: #ffffff; border-color: #3b82f6; transform: scale(1.1); }
+
+        input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="register-card">
+    <a href="login.html" class="back-btn" title="Back to Login" onclick="smoothNavigate(event, 'login.html')">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+
+    <!-- REGISTRATION FORM -->
+    <div id="formArea">
+        <h3 class="text-center mb-4 mt-3">Create Account</h3>
+
+        <div class="row mb-3">
+            <div class="col-6">
+                <div class="floating-field">
+                    <input type="text" id="firstName" class="form-control" placeholder=" " required>
+                    <label for="firstName" class="floating-label">First Name</label>
+                </div>
+                <div class="field-error-msg" id="firstNameError">Required.</div>
+            </div>
+            <div class="col-6">
+                <div class="floating-field">
+                    <input type="text" id="lastName" class="form-control" placeholder=" " required>
+                    <label for="lastName" class="floating-label">Last Name</label>
+                </div>
+                <div class="field-error-msg" id="lastNameError">Required.</div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <div class="floating-field">
+                <input type="email" id="email" class="form-control" placeholder=" " required>
+                <label for="email" class="floating-label">Email Address</label>
+            </div>
+            <div class="field-error-msg" id="emailError">Please enter a valid email address.</div>
+        </div>
+
+        <div class="mb-3">
+            <div class="floating-field">
+                <div class="password-wrapper">
+                    <input type="password" id="password" class="form-control" placeholder=" " required
+                           onfocus="togglePasswordIndicators(true)"
+                           onblur="togglePasswordIndicators(false)"
+                           oninput="checkPasswordStrength(); checkPasswordMatch(); checkRequirements();">
+                    <label for="password" class="floating-label">Password</label>
+                    <i class="bi bi-eye-slash toggle-password" id="mainEyeToggle" onclick="toggleMainPassword()"></i>
+                </div>
+            </div>
+            <div class="field-error-msg" id="passwordError">Password is required.</div>
+            
+            <div class="password-indicators-wrapper" id="passwordIndicators">
+                <div class="strength-meter">
+                    <div class="strength-bar"><div class="strength-bar-fill" id="strengthBarFill"></div></div>
+                    <div class="strength-text" id="strengthText"></div>
+                </div>
+                <ul class="password-requirements" id="passwordRequirements">
+                    <li id="req-length"><i class="bi bi-circle"></i> At least 12 characters</li>
+                    <li id="req-upper"><i class="bi bi-circle"></i> Uppercase letter</li>
+                    <li id="req-lower"><i class="bi bi-circle"></i> Lowercase letter</li>
+                    <li id="req-number"><i class="bi bi-circle"></i> Number</li>
+                    <li id="req-special"><i class="bi bi-circle"></i> Special character (@, !, etc.)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <div class="floating-field">
+                <div class="password-wrapper">
+                    <input type="password" id="confirmPassword" class="form-control" placeholder=" " required oninput="checkPasswordMatch()">
+                    <label for="confirmPassword" class="floating-label">Confirm Password</label>
+                    <i class="bi bi-eye-slash toggle-password" id="confirmEyeToggle" onclick="toggleConfirmPassword()"></i>
+                </div>
+            </div>
+            <div class="field-error-msg" id="confirmPasswordError">Please confirm your password.</div>
+            <div class="match-feedback" id="passwordMatchFeedback"></div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label" style="color: #d1d5db; font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 8px;">Role</label>
+            <div class="custom-select-wrapper" id="roleSelectWrapper">
+                <div class="custom-select-trigger" id="roleTrigger">
+                    <span id="roleText">Select Role</span>
+                    <i class="bi bi-chevron-down" id="roleArrow"></i>
+                </div>
+                <div class="custom-options" id="roleOptions">
+                    <div class="custom-option" data-value="Student">🎓 Student</div>
+                    <div class="custom-option" data-value="Visitor">🛂 Visitor</div>
+                </div>
+            </div>
+            <select id="role" style="display: none;" onchange="validateEmailField()">
+                <option value="" disabled selected>Select Role</option>
+                <option value="Student">🎓 Student</option>
+                <option value="Visitor">🛂 Visitor</option>
+            </select>
+        </div>
+
+        <div class="terms-wrapper">
+            <input type="checkbox" id="agreeTerms" required>
+            <label for="agreeTerms">I have read and agree to the <a data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a> and <a data-bs-toggle="modal" data-bs-target="#termsModal">Privacy Policy</a> of PLMun.</label>
+        </div>
+        <div class="field-error-msg mb-3" id="termsError" style="padding-left: 26px;">You must agree to the Terms and Conditions to continue.</div>
+
+        <button class="btn-primary-custom mb-3" id="registerBtn" onclick="register()" disabled>Create Account</button>
+        <p class="text-center mb-0" style="font-size: 14px; color: #9ca3af;">Already have an account? <a href="login.html" onclick="smoothNavigate(event, 'login.html')" style="color: #fbbf24; font-weight: 600; text-decoration: none;">Log in</a></p>
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div id="successMessage">
+        <i class="bi bi-envelope-check success-icon"></i>
+        <h3 class="mb-3">Check your email!</h3>
+        <p style="color: #9ca3af; font-size: 15px; line-height: 1.6;">
+            We sent a verification link to <br><b id="displayEmail" style="color: #fbbf24;"></b>.<br><br>
+            Please click the link in your email to verify and activate your account. Check your spam folder if you don't see it.
+        </p>
+        <button class="btn-primary-custom mt-3" onclick="smoothNavigate(null, 'login.html')">Go to Login</button>
+    </div>
+</div>
+
+<!-- TERMS MODAL -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #111827; border: 1px solid #1f2937; border-radius: 16px;">
+            <div class="modal-header" style="background: #1e3a8a; color: white; border-radius: 16px 16px 0 0;">
+                <h5 class="modal-title">Terms and Conditions</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body terms-content">
+                <p><em>PLMun QR Code–Based Visitor Monitoring System</em></p>
+                <div class="highlight-box">
+                    <strong>Summary:</strong> By registering, you agree to use the system responsibly, keep your QR code secure, and allow PLMun to collect and process your data for campus security and attendance purposes.
+                </div>
+                <h6>1. Account Responsibility</h6>
+                <p>You must provide accurate information and keep your password and QR code confidential. You are responsible for all activity under your account.</p>
+                <h6>2. Password Security</h6>
+                <p>You must create a strong password (at least 12 characters with an uppercase letter, a number, and a special character). Weak passwords will be rejected.</p>
+                <h6>3. QR Code Usage</h6>
+                <p>Your QR code is your digital ID. Do not share or duplicate it. Report any lost or compromised QR code to PLMun administration immediately.</p>
+                <h6>4. Data Privacy</h6>
+                <p>PLMun collects your name, email, role, and attendance logs solely for identification, access control, and reporting. Your data is stored securely.</p>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid #374151;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" style="background: #1e3a8a; border: none;" onclick="acceptTermsFromModal()">I Agree</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function smoothNavigate(event, url) {
+        if (event) event.preventDefault();
+        document.body.classList.add('fade-out');
+        setTimeout(() => { window.location.href = url; }, 300); 
+    }
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAvEt5YujwsC5iZGiBUNrCvcsy0IUIztUk",
+        authDomain: "plmun-system-v2.firebaseapp.com",
+        projectId: "plmun-system-v2",
+        storageBucket: "plmun-system-v2.firebasestorage.app",
+        messagingSenderId: "348432254532",
+        appId: "1:348432254532:web:5b1b138997f77a59ccb1e1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Custom Select Logic
+    const roleWrapper = document.getElementById('roleSelectWrapper');
+    const roleTrigger = document.getElementById('roleTrigger');
+    const roleOptions = document.getElementById('roleOptions');
+    const roleText = document.getElementById('roleText');
+    const hiddenRoleSelect = document.getElementById('role');
+
+    roleTrigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        this.classList.toggle('open');
+    });
+
+    roleOptions.querySelectorAll('.custom-option').forEach(option => {
+        option.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const value = this.getAttribute('data-value');
+            const text = this.innerText;
+
+            roleText.innerText = text;
+            roleTrigger.classList.add('selected');
+            hiddenRoleSelect.value = value;
+            
+            validateEmailField();
+            updateRegisterBtnState(); 
+
+            roleOptions.querySelectorAll('.custom-option').forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+            roleTrigger.classList.remove('open');
+        });
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!roleWrapper.contains(e.target)) { roleTrigger.classList.remove('open'); }
+    });
+
+    window.toggleMainPassword = function() {
+        const pwd = document.getElementById('password');
+        const icon = document.getElementById('mainEyeToggle');
+        if (pwd.type === "password") { pwd.type = "text"; icon.classList.remove("bi-eye-slash"); icon.classList.add("bi-eye"); } 
+        else { pwd.type = "password"; icon.classList.remove("bi-eye"); icon.classList.add("bi-eye-slash"); }
+    }
+
+    window.toggleConfirmPassword = function() {
+        const confirmPwd = document.getElementById('confirmPassword');
+        const icon = document.getElementById('confirmEyeToggle');
+        if (confirmPwd.type === "password") { confirmPwd.type = "text"; icon.classList.remove("bi-eye-slash"); icon.classList.add("bi-eye"); } 
+        else { confirmPwd.type = "password"; icon.classList.remove("bi-eye"); icon.classList.add("bi-eye-slash"); }
+    }
+
+    window.togglePasswordIndicators = function(show) {
+        const wrapper = document.getElementById('passwordIndicators');
+        const pwdValue = document.getElementById('password').value.trim();
+        if (show) { wrapper.classList.add('show'); } 
+        else { if (pwdValue === '') { wrapper.classList.remove('show'); } }
+    }
+
+    function showTemporaryError(errorId) {
+        const el = document.getElementById(errorId);
+        if (!el) return;
+        el.classList.add('show');
+        if (el.timeoutId) clearTimeout(el.timeoutId);
+        el.timeoutId = setTimeout(() => { el.classList.remove('show'); }, 1000);
+    }
+
+    const SPECIAL_REGEX = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/;
+    function hasMinLength(pwd) { return pwd.length >= 12; }
+    function hasUpperCase(pwd) { return /[A-Z]/.test(pwd); }
+    function hasLowerCase(pwd) { return /[a-z]/.test(pwd); }
+    function hasNumber(pwd)    { return /[0-9]/.test(pwd); }
+    function hasSpecial(pwd)   { return SPECIAL_REGEX.test(pwd); }
+
+    function countRequirementsMet(pwd) {
+        let count = 0;
+        if (hasMinLength(pwd)) count++;
+        if (hasUpperCase(pwd)) count++;
+        if (hasLowerCase(pwd)) count++;
+        if (hasNumber(pwd))    count++;
+        if (hasSpecial(pwd))   count++;
+        return count;
+    }
+    function isPasswordAcceptable(pwd) { return countRequirementsMet(pwd) === 5; }
+
+    function getPasswordStrength(pwd) {
+        if (!pwd) return { label: '', level: 0, color: '#374151', acceptable: false };
+        const count = countRequirementsMet(pwd);
+        if (count <= 2) return { label: 'Weak', level: 25, color: '#dc3545', acceptable: false };
+        if (count === 3) return { label: 'Fair', level: 50, color: '#fd7e14', acceptable: false };
+        if (count === 4) return { label: 'Good', level: 75, color: '#ffc107', acceptable: false };
+        return { label: 'Strong', level: 100, color: '#198754', acceptable: true };
+    }
+
+    window.checkRequirements = function() {
+        const pwd = document.getElementById('password').value;
+        const reqs = [
+            { id: 'req-length',  met: hasMinLength(pwd)  },
+            { id: 'req-upper',   met: hasUpperCase(pwd)  },
+            { id: 'req-lower',   met: hasLowerCase(pwd)  },
+            { id: 'req-number',  met: hasNumber(pwd)     },
+            { id: 'req-special', met: hasSpecial(pwd)    }
+        ];
+        reqs.forEach(function(r) {
+            const el = document.getElementById(r.id);
+            if (!el) return;
+            const icon = el.querySelector('i');
+            if (r.met) { el.classList.add('met'); if (icon) icon.className = 'bi bi-check-circle-fill'; }
+            else { el.classList.remove('met'); if (icon) icon.className = 'bi bi-circle'; }
+        });
+    }
+
+    window.checkPasswordStrength = function() {
+        const pwd = document.getElementById('password').value;
+        const fill = document.getElementById('strengthBarFill');
+        const text = document.getElementById('strengthText');
+        const result = getPasswordStrength(pwd);
+        text.className = 'strength-text';
+        if (!pwd) { fill.style.width = '0%'; text.textContent = ''; return; }
+        fill.style.width = result.level + '%';
+        fill.style.backgroundColor = result.color;
+        text.textContent = result.label;
+        text.style.color = result.color;
+    }
+
+    window.checkPasswordMatch = function() {
+        const pwd = document.getElementById('password').value;
+        const confirmPwd = document.getElementById('confirmPassword').value;
+        const feedback = document.getElementById('passwordMatchFeedback');
+        feedback.classList.remove('match', 'mismatch');
+        feedback.style.display = 'none';
+        feedback.textContent = '';
+
+        if (confirmPwd.length === 0) return;
+        if (pwd === confirmPwd) {
+            feedback.textContent = 'Passwords match';
+            feedback.classList.add('match');
+            feedback.style.display = 'block';
+        } else {
+            feedback.textContent = 'Passwords do not match';
+            feedback.classList.add('mismatch');
+            feedback.style.display = 'block';
+        }
+    }
+
+    window.acceptTermsFromModal = function() {
+        document.getElementById('agreeTerms').checked = true;
+        document.getElementById('termsError').classList.remove('show');
+        bootstrap.Modal.getInstance(document.getElementById('termsModal')).hide();
+    }
+
+    function validateEmailField() {
+        const input = document.getElementById('email');
+        const errorMsgId = 'emailError';
+        const value = input.value.trim();
+        const role = hiddenRoleSelect.value;
+        const genericEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (!value) { document.getElementById(errorMsgId).textContent = 'Email is required.'; showTemporaryError(errorMsgId); return false; }
+        if (!genericEmailRegex.test(value)) { document.getElementById(errorMsgId).textContent = 'Please enter a valid email address.'; showTemporaryError(errorMsgId); return false; }
+        if (role === 'Student' && !/^[^\s@]+@plmun\.edu\.ph$/i.test(value)) { document.getElementById(errorMsgId).textContent = 'Students must use an @plmun.edu.ph email address.'; showTemporaryError(errorMsgId); return false; }
+        
+        document.getElementById(errorMsgId).classList.remove('show');
+        return true;
+    }
+
+    function validateField(inputId, errorId) {
+        const input = document.getElementById(inputId);
+        if (!input) return true;
+        const value = input.value.trim();
+        if (!value) { showTemporaryError(errorId); return false; }
+        document.getElementById(errorId).classList.remove('show');
+        return true;
+    }
+
+    function validateTerms() {
+        const agreeTerms = document.getElementById('agreeTerms').checked;
+        const termsError = document.getElementById('termsError');
+        if (!agreeTerms) { showTemporaryError('termsError'); return false; }
+        termsError.classList.remove('show');
+        return true;
+    }
+
+    function updateRegisterBtnState() {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const btn = document.getElementById('registerBtn');
+        if (btn.innerText.trim() !== 'Processing...') {
+            const canProceed = email && password && isPasswordAcceptable(password);
+            btn.disabled = !canProceed;
+        }
+    }
+
+    window.addEventListener('load', function() {
+        updateRegisterBtnState();
+        checkRequirements();
+
+        document.getElementById('email').addEventListener('input', updateRegisterBtnState);
+        document.getElementById('password').addEventListener('input', updateRegisterBtnState);
+
+        ['firstName', 'lastName', 'password', 'confirmPassword'].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('blur', function() { 
+                    const errMap = { firstName: 'firstNameError', lastName: 'lastNameError', password: 'passwordError', confirmPassword: 'confirmPasswordError' };
+                    validateField(id, errMap[id]); 
+                });
+            }
+        });
+
+        const emailEl = document.getElementById('email');
+        if (emailEl) emailEl.addEventListener('blur', validateEmailField);
+
+        const termsEl = document.getElementById('agreeTerms');
+        if (termsEl) termsEl.addEventListener('change', validateTerms);
+
+        ['firstName', 'lastName', 'password', 'confirmPassword'].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', function() { 
+                const errMap = { firstName: 'firstNameError', lastName: 'lastNameError', password: 'passwordError', confirmPassword: 'confirmPasswordError' };
+                if (el.value.trim()) { document.getElementById(errMap[id]).classList.remove('show'); }
+            });
+        });
+        if (emailEl) emailEl.addEventListener('input', function() {
+            if (emailEl.value.trim()) { document.getElementById('emailError').classList.remove('show'); }
+        });
+    });
+
+    window.register = async function() {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const fullName = `${firstName} ${lastName}`.trim();
+        
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const confirmPassword = document.getElementById('confirmPassword').value.trim();
+        const role = hiddenRoleSelect.value;
+        const agreeTerms = document.getElementById('agreeTerms').checked;
+        const btn = document.getElementById('registerBtn');
+
+        let isValid = true;
+        if (!validateField('firstName', 'firstNameError')) isValid = false;
+        if (!validateField('lastName', 'lastNameError')) isValid = false;
+        if (!validateEmailField()) isValid = false;
+        if (!validateField('password', 'passwordError')) isValid = false;
+        if (!validateField('confirmPassword', 'confirmPasswordError')) isValid = false;
+        if (!validateTerms()) isValid = false;
+
+        if (!role) { alert('Please select a role.'); return; }
+
+        if (!isValid) {
+            const firstError = document.querySelector('.field-error-msg.show');
+            if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        if (!isPasswordAcceptable(password)) {
+            alert('Password must be Strong. It must meet all 5 requirements: 12+ characters, uppercase, lowercase, number, and special character.');
+            return;
+        }
+        if (password !== confirmPassword) {
+            const feedback = document.getElementById('passwordMatchFeedback');
+            feedback.textContent = '✗ Passwords do not match';
+            feedback.classList.add('mismatch');
+            feedback.classList.remove('match');
+            feedback.style.display = 'block';
+            document.getElementById('confirmPassword').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        btn.innerText = 'Processing...'; btn.disabled = true;
+
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+            const qrString = crypto.randomUUID();
+
+            await setDoc(doc(db, "users", user.uid), {
+                fullName: fullName, email: email, role: role,
+                qrString: qrString, status: "Pending", emailVerified: false, profileImage: ""
+            });
+
+            // IPADALA ANG EMAIL VERIFICATION
+            await sendEmailVerification(user);
+
+            document.getElementById('displayEmail').innerText = email;
+            document.getElementById('formArea').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+
+        } catch (error) {
+            if (error.code === 'auth/email-already-in-use') {
+                alert('⚠️ This email is already registered. Please log in instead.');
+            } else { alert('Registration Failed: ' + error.message); }
+        } finally { 
+            btn.innerText = 'Create Account'; 
+            btn.disabled = false;
+            updateRegisterBtnState();
+        }
+    }
+</script>
+</body>
+</html>
